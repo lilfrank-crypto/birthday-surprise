@@ -81,6 +81,22 @@ h2{font:600 clamp(2rem,8vw,3.4rem)/1.05 var(--serif);margin:0}
  .sc#s5g{padding:36px 8px 78px;}
 }
 
+/* --- wish & gift panel --- */
+#wg{position:fixed;inset:0;z-index:30;display:none;overflow-y:auto;background:#070508ee;backdrop-filter:blur(6px);padding:calc(26px + env(safe-area-inset-top,0px)) 20px calc(40px + env(safe-area-inset-bottom,0px))}
+#wg.open{display:block}
+.wgc{max-width:26em;margin:0 auto;text-align:center;display:flex;flex-direction:column;gap:12px}
+.wgc h3{font:600 clamp(1.7rem,6.5vw,2.3rem)/1.1 var(--serif);margin:0}
+.wgc h4{font:italic 500 1.25rem var(--serif);color:var(--gold);margin:14px 0 0}
+.wgc input,.wgc textarea{width:100%;font:400 1rem var(--sans);color:var(--ink);background:#ffffff0d;border:1px solid #ffffff33;border-radius:12px;padding:.8em 1em}
+.wgc textarea{min-height:7em;resize:vertical}
+.wgc input:focus,.wgc textarea:focus{outline:2px solid var(--pink);outline-offset:2px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chips button{padding:.5em 1.1em}.chips button.sel{background:var(--pink);border-color:var(--pink);color:#fff}
+.pri{background:var(--pink);border-color:var(--pink);color:#fff}
+.numbox{font:600 1.7rem var(--sans);letter-spacing:.08em;color:var(--gold);margin:4px 0}
+.wgc ol{text-align:left;color:var(--mute);font-size:.92rem;line-height:1.5;margin:0;padding-left:1.2em}
+#wgx{position:fixed;right:14px;top:calc(12px + env(safe-area-inset-top,0px));z-index:31;padding:.4em .9em;font-size:.8rem}
+
 </style>
 </head>
 <body>
@@ -110,7 +126,24 @@ h2{font:600 clamp(2rem,8vw,3.4rem)/1.05 var(--serif);margin:0}
 <p class="tiny galhint">Every memory, full and uncropped · watch the heart come together</p>
 </div></section>
 <section class="sc" id="s5"><div id="lt" title="tap to skip the typing"></div></section>
-<section class="sc" id="s6"><div id="fin"><h2>Happy birthday,<br>Colucci Frank.</h2><p class="tiny">Here’s to another year.</p><div id="qrw"><div id="qr"></div></div><p class="tiny">scan to open this on another phone</p><div class="row"><button id="sh" type="button">share</button><button id="rp" type="button">watch again</button></div></div></section>
+<section class="sc" id="s6"><div id="fin"><h2>Happy birthday,<br>Colucci Frank.</h2><p class="tiny">Here’s to another year.</p><div id="qrw"><div id="qr"></div></div><p class="tiny">scan to open this on another phone</p><div class="row"><button id="sh" type="button">share</button><button id="wgo" class="pri" type="button">wish or gift me ♥</button><button id="rp" type="button">watch again</button></div></div></section>
+<div id="wg" role="dialog" aria-modal="true" aria-label="Send a wish or a gift">
+<button id="wgx" type="button">close</button>
+<div class="wgc">
+<h3>Leave me a wish ♥</h3>
+<p class="tiny">It lands straight in my WhatsApp.</p>
+<input id="wn" type="text" placeholder="Your name" maxlength="40" autocomplete="name">
+<textarea id="wm" placeholder="Write your birthday wish…" maxlength="500"></textarea>
+<button id="ws" class="pri" type="button">send wish on whatsapp</button>
+
+<h4>Or send a gift</h4>
+<p class="tiny">Enter your M-Pesa number and a prompt pops up on your phone. Totally optional, your wish is already a gift.</p>
+<div class="chips" id="chips"><button type="button" data-a="50">50</button><button type="button" data-a="100">100</button><button type="button" data-a="200">200</button><button type="button" data-a="500">500</button><button type="button" data-a="1000">1000</button></div>
+<input id="ga" type="number" inputmode="numeric" min="1" placeholder="Or type an amount (KES)">
+<input id="gp" type="tel" inputmode="tel" placeholder="Your M-Pesa number, 07XX XXX XXX" autocomplete="tel">
+<button id="gs" class="pri" type="button">send gift</button>
+<p class="tiny" id="gst" aria-live="polite"></p>
+</div></div>
 </main>
 <button id="nx" type="button">continue</button>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
@@ -202,7 +235,7 @@ const MEDIA=[
  {t:'img',src:'media/m01.jpg'}, {t:'img',src:'media/m02.jpeg'},
  {t:'vid',src:'media/m03.mp4',poster:'media/m03-poster.jpg'}, {t:'vid',src:'media/m04.mp4',poster:'media/m04-poster.jpg'},
  {t:'img',src:'media/m05.jpg'}, {t:'img',src:'media/m06.jpg'}, {t:'vid',src:'media/m07.mp4',poster:'media/m07-poster.jpg'},
- {t:'img',src:'media/m08.jpg'}, {t:'img',src:'media/m09.jpg'}, {t:'img',src:'media/m10.jpg'},
+ {t:'img',src:'media/m09.jpg'}, {t:'img',src:'media/m10.jpg'},
  {t:'img',src:'media/m11.jpg'}, {t:'vid',src:'media/m12.mp4',poster:'media/m12-poster.jpg'},
  ...Array.from({length:24},(_,i)=>({t:'img',src:`media/m${String(i+13).padStart(2,'0')}.jpg`}))
 ];
@@ -213,7 +246,7 @@ const HEART_CELLS=[
  [0,3],[1,3],[2,3],[3,3],[4,3],[5,3],[6,3],
  [1,4],[2,4],[3,4],[4,4],[5,4],
  [1,5],[2,5],[3,5],[4,5],
- [2,6],[3,6]
+ [2,6]
 ];
 const heartStage=$('heart-stage'),heartGrid=$('heart-grid'),spotlight=$('spotlight');
 const spotlightImage=$('spotlight-image'),spotlightVideo=$('spotlight-video');
@@ -310,6 +343,42 @@ SC[7]=tk=>{setHeart(Hd*.2,.55);setTimeout(burst,500);let t=0;SNG.forEach(n=>{set
  try{const q=qrcode(0,'M');q.addData(LINK.startsWith('http')?LINK:location.href);q.make();$('qr').innerHTML=q.createSvgTag(4,1)}catch(e){$('qrw').style.display='none'}};
 $('sh').onclick=async()=>{const u=LINK.startsWith('http')?LINK:location.href;try{if(navigator.share)await navigator.share({title:'Happy birthday, Colucci Frank',url:u});else{await navigator.clipboard.writeText(u);$('sh').textContent='link copied'}}catch(e){}};
 $('rp').onclick=()=>{od=0;document.querySelectorAll('.orb').forEach(o=>o.classList.remove('done'));go(1)};
+
+/* --- wish & gift --- */
+(()=>{
+const WA='254115010014';
+const API='https://YOUR-PROJECT.vercel.app/api/stk'; /* <- put your Vercel URL here */
+let amt='';
+const wg=$('wg');
+wg.addEventListener('pointerdown',e=>e.stopPropagation());
+$('wgo').onclick=()=>{wg.classList.add('open');wg.scrollTop=0};
+$('wgx').onclick=()=>wg.classList.remove('open');
+document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>{
+ const on=b.classList.contains('sel');
+ document.querySelectorAll('#chips button').forEach(x=>x.classList.remove('sel'));
+ amt=on?'':b.dataset.a;if(!on)b.classList.add('sel');$('ga').value=amt;
+});
+$('ga').oninput=()=>{amt=$('ga').value;document.querySelectorAll('#chips button').forEach(x=>x.classList.toggle('sel',x.dataset.a===amt))};
+$('ws').onclick=()=>{
+ const n=$('wn').value.trim()||'A friend',m=$('wm').value.trim();
+ if(!m){$('wm').focus();return}
+ let t='Happy birthday Colucci! \u{1F382}\n\n'+m+'\n\n\u2014 '+n;
+ if(amt)t+='\n\n(I am sending you KES '+amt+' on M-Pesa \u{1F381})';
+ open('https://wa.me/'+WA+'?text='+encodeURIComponent(t),'_blank');
+};
+$('gs').onclick=async()=>{
+ const st=$('gst'),btn=$('gs'),a=Number($('ga').value),phone=$('gp').value.trim();
+ if(!(a>=1)){st.textContent='Pick or type an amount first.';return}
+ if(!phone){st.textContent='Enter your M-Pesa number.';$('gp').focus();return}
+ btn.disabled=true;st.textContent='Sending the prompt\u2026';
+ try{
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone,amount:a,name:$('wn').value.trim()||'Friend'})});
+  const d=await r.json();
+  st.textContent=d.ok?'Check your phone and enter your M-Pesa PIN \u2665 Thank you!':(d.error||'Could not send the prompt, try again.');
+ }catch(e){st.textContent='Network problem, try again.'}
+ btn.disabled=false;
+};
+})();
 </script>
 </body>
 </html>
