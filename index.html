@@ -97,6 +97,13 @@ h2{font:600 clamp(2rem,8vw,3.4rem)/1.05 var(--serif);margin:0}
 .wgc ol{text-align:left;color:var(--mute);font-size:.92rem;line-height:1.5;margin:0;padding-left:1.2em}
 #wgx{position:fixed;right:14px;top:calc(12px + env(safe-area-inset-top,0px));z-index:31;padding:.4em .9em;font-size:.8rem}
 
+.gifts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gift{display:flex;flex-direction:column;align-items:center;gap:4px;padding:.9em .5em;border-radius:16px;text-transform:none;letter-spacing:0}
+.gift .e{font-size:2rem;line-height:1}
+.gift .n{font:500 .95rem var(--sans);color:var(--ink)}
+.gift .p{font:600 .78rem var(--sans);letter-spacing:.06em;color:#1a1014;background:var(--gold);border-radius:999px;padding:.2em .75em}
+.gift.sel{background:#ff4d7a22;border-color:var(--pink);box-shadow:0 0 0 1px var(--pink)}
+
 </style>
 </head>
 <body>
@@ -136,12 +143,11 @@ h2{font:600 clamp(2rem,8vw,3.4rem)/1.05 var(--serif);margin:0}
 <textarea id="wm" placeholder="Write your birthday wish…" maxlength="500"></textarea>
 <button id="ws" class="pri" type="button">send wish on whatsapp</button>
 
-<h4>Or send a gift</h4>
-<p class="tiny">Enter your M-Pesa number and a prompt pops up on your phone. Totally optional, your wish is already a gift.</p>
-<div class="chips" id="chips"><button type="button" data-a="50">50</button><button type="button" data-a="100">100</button><button type="button" data-a="200">200</button><button type="button" data-a="500">500</button><button type="button" data-a="1000">1000</button></div>
-<input id="ga" type="number" inputmode="numeric" min="1" placeholder="Or type an amount (KES)">
+<h4>Or gift me something small</h4>
+<p class="tiny">Pick a gift, enter your M-Pesa number and a prompt pops up on your phone. Totally optional, your wish is already a gift.</p>
+<div class="gifts" id="gifts"></div>
 <input id="gp" type="tel" inputmode="tel" placeholder="Your M-Pesa number, 07XX XXX XXX" autocomplete="tel">
-<button id="gs" class="pri" type="button">send gift</button>
+<button id="gs" class="pri" type="button" disabled>pick a gift first</button>
 <p class="tiny" id="gst" aria-live="polite"></p>
 </div></div>
 </main>
@@ -227,7 +233,7 @@ OW.forEach((o,i)=>{const b=document.createElement('button');b.className='orb';b.
  b.onclick=()=>{$('ot').textContent=o[1];ping(76+i*2,.1);if(!b.classList.contains('done')){b.classList.add('done');if(++od==5)setTimeout(allow,1800)}};$('orbs').appendChild(b)});
 SC[3]=()=>{setAmb();$('ot').textContent='Tap each glowing heart.'};
 SC[4]=tk=>{setAmb();setTimeout(()=>tk===tok&&allow(),3200)};
-const LT=['Dear Colucci Frank,','Another year, and you are still building, still showing up, still moving forward.','And hoping the world is lucky to have your hands on a keyboard and your head full of ideas.','May this year bring the clients, the wins and the good news you’ve been working for.','May every late night of code turn into something you’re proud of.','Today is yours. Eat the cake. Let people celebrate you.','Happy birthday.'];
+const LT=['Dear me,','Another year, and I am still building, still showing up, still moving forward.','I hope the world is lucky to have my hands on a keyboard and my head full of ideas.','May this year bring the clients, the wins and the good news I’ve been working for.','May every late night of code turn into something I’m proud of.','Today is mine. I’ll eat the cake and let people celebrate me.','Happy birthday to me.'];
 $('lt').onclick=()=>skip=true;
 
 /* --- cinematic heart-building memory gallery --- */
@@ -347,36 +353,42 @@ $('rp').onclick=()=>{od=0;document.querySelectorAll('.orb').forEach(o=>o.classLi
 /* --- wish & gift --- */
 (()=>{
 const WA='254115010014';
-const API='https://YOUR-PROJECT.vercel.app/api/stk'; /* <- put your Vercel URL here */
-let amt='';
-const wg=$('wg');
+const API='https://PASTE-YOUR-VERCEL-PRODUCTION-DOMAIN/api/stk'; /* <- your Vercel production domain + /api/stk */
+const GIFTS=[['\u2615','A mug of chai',50],['\u{1F339}','Flowers',100],['\u{1F36B}','Chocolate',150],['\u{1F370}','Slice of cake',200],['\u{1F388}','Balloons',300],['\u{1F382}','Whole cake',500],['\u{1F9F8}','Teddy bear',800],['\u{1F381}','Surprise box',1000]];
+let g=null;
+const wg=$('wg'),gs=$('gs');
 wg.addEventListener('pointerdown',e=>e.stopPropagation());
 $('wgo').onclick=()=>{wg.classList.add('open');wg.scrollTop=0};
 $('wgx').onclick=()=>wg.classList.remove('open');
-document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>{
- const on=b.classList.contains('sel');
- document.querySelectorAll('#chips button').forEach(x=>x.classList.remove('sel'));
- amt=on?'':b.dataset.a;if(!on)b.classList.add('sel');$('ga').value=amt;
+const box=$('gifts');
+GIFTS.forEach(x=>{
+ const b=document.createElement('button');b.type='button';b.className='gift';
+ b.innerHTML='<span class="e">'+x[0]+'</span><span class="n">'+x[1]+'</span><span class="p">KES '+x[2]+'</span>';
+ b.onclick=()=>{
+  box.querySelectorAll('.gift').forEach(y=>y.classList.remove('sel'));
+  b.classList.add('sel');g=x;gs.disabled=false;
+  gs.textContent='send '+x[1].toLowerCase()+' \u00b7 KES '+x[2];$('gst').textContent='';
+ };
+ box.appendChild(b);
 });
-$('ga').oninput=()=>{amt=$('ga').value;document.querySelectorAll('#chips button').forEach(x=>x.classList.toggle('sel',x.dataset.a===amt))};
 $('ws').onclick=()=>{
  const n=$('wn').value.trim()||'A friend',m=$('wm').value.trim();
  if(!m){$('wm').focus();return}
  let t='Happy birthday Colucci! \u{1F382}\n\n'+m+'\n\n\u2014 '+n;
- if(amt)t+='\n\n(I am sending you KES '+amt+' on M-Pesa \u{1F381})';
+ if(g)t+='\n\n(I am sending you '+g[0]+' '+g[1]+', KES '+g[2]+', on M-Pesa)';
  open('https://wa.me/'+WA+'?text='+encodeURIComponent(t),'_blank');
 };
-$('gs').onclick=async()=>{
- const st=$('gst'),btn=$('gs'),a=Number($('ga').value),phone=$('gp').value.trim();
- if(!(a>=1)){st.textContent='Pick or type an amount first.';return}
- if(!phone){st.textContent='Enter your M-Pesa number.';$('gp').focus();return}
- btn.disabled=true;st.textContent='Sending the prompt\u2026';
+gs.onclick=async()=>{
+ const st=$('gst'),phone=$('gp').value.trim();
+ if(!g)return;
+ if(!phone){st.textContent='Enter your M-Pesa number first.';$('gp').focus();return}
+ gs.disabled=true;st.textContent='Sending the prompt\u2026';
  try{
-  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone,amount:a,name:$('wn').value.trim()||'Friend'})});
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone,amount:g[2],name:$('wn').value.trim()||'Friend'})});
   const d=await r.json();
   st.textContent=d.ok?'Check your phone and enter your M-Pesa PIN \u2665 Thank you!':(d.error||'Could not send the prompt, try again.');
  }catch(e){st.textContent='Network problem, try again.'}
- btn.disabled=false;
+ gs.disabled=false;
 };
 })();
 </script>
